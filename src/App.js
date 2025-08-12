@@ -1,80 +1,95 @@
-import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import React from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { useParams } from 'react-router-dom';
 
-import Navbar from './Components/Navbar';
+// import Navbar from "./Components/Navbar";
 
-import HomePage from './Pages/HomePage';
-import LoginPage from './Pages/LoginPage';
-import RegisterPage from './Pages/RegisterPage';
-import ContactUsPage from './Pages/ContactUsPage';
-import AboutPage from './Pages/AboutPage';
-import AboutDetailsPage from './Pages/AboutDetailsPage';
+// import HomePage from "./Pages/HomePage";
+import LoginPage from "./Pages/LoginPage";
+import RegisterPage from "./Pages/RegisterPage";
+// import ContactUsPage from "./Pages/ContactUsPage";
+// import AboutPage from "./Pages/AboutPage";
+import PropertiesPage from "./Pages/PropertiesPage";
 
-import PropertiesPage from './Pages/PropertiesPage';
-import PropertyDetailsPage from './Pages/PropertyDetailsPage';
+import OwnerDashboard from "./Pages/OwnerDashboard";
+import MyProperties from "./Pages/MyProperties";
+import CheckPayments from "./Pages/CheckPayments";
+import ViewPurchases from "./Pages/ViewPurchases"; 
+import ViewPurchasesPage from "./Pages/ViewPurchasesPage"; 
+import RegisterProperties from "./Pages/RegisterProperties";
 
-import AdminDashboard from './Pages/AdminDashboard';
-import CustomerDashboard from './Pages/CustomerDashboard';
-import OwnerDashboard from './Pages/OwnerDashboard';
+import AdminDashboard from "./Pages/AdminDashboard";
+import ManageUsers from "./Pages/ManageUsers";
+import ManagePurchase from "./Pages/ManagePurchase";
+import ManageProperties from "./Pages/ManageProperties";
 
-import MyProperties from './Pages/MyProperties';
-import AddProperties from './Pages/AddProperties';
-import CheckPayments from './Pages/CheckPayments';
-import ViewPurchases from './Pages/ViewPurchases';
 
-import ManageUsers from './Pages/ManageUsers';
-import RegisterProperties from './Pages/RegisterProperties';
-import ViewProperties from './Pages/ViewProperties';
-import ManagePurchase from './Pages/ManagePurchase';
-import ManagePayment from './Pages/ManagePayment';
-import Transaction from './Pages/Transaction';
 
-import MyPurchase from './Pages/MyPurchase';
-import Purchase from './Pages/Purchase';
+import CustomerDashboard from "./Pages/CustomerDashboard";
+import MyPurchase from "./Pages/MyPurchase";
+import InvoiceDetails from "./Pages/InvoiceDetails";
+import ViewProperties from "./Pages/ViewProperties";
+import PropertyDetail from "./Pages/PropertyDetail";
+import MakePayments from "./Pages/MakePayments";
+import GenerateControlNumber from "./Pages/GenerateControlNumber";
 
-const App = () => {
+function App() {
+  const location = useLocation();
+  // const showNavbar = [
+  //   "/", 
+  //   // "/login", 
+  //   // "/register", 
+  //   "/contact", 
+  //   "/about", 
+  //   "/properties" 
+  // ].includes(location.pathname);
+
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar />
+      {/* {<Navbar />} */}
+
       <main className="flex-grow pt-16">
         <Routes>
-          {/* Public */}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/contact" element={<ContactUsPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/about/details" element={<AboutDetailsPage />} />
 
           <Route path="/properties" element={<PropertiesPage />} />
-          <Route path="/property/:id" element={<PropertyDetailsPage />} />
+          // <Route path="/property/:id" element={<PropertyDetail />} />
 
-          {/* Admin */}
-          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/manage-users" element={<ManageUsers />} />
-          <Route path="/admin/register-properties" element={<RegisterProperties />} />
-          <Route path="/admin/view-properties" element={<ViewProperties />} />
           <Route path="/admin/manage-purchases" element={<ManagePurchase />} />
-          <Route path="/admin/manage-payments" element={<ManagePayment />} />
-          <Route path="/admin/transactions" element={<Transaction />} />
+          <Route path="/admin/manage-properties" element={<ManageProperties />} />
 
-          {/* Owner */}
+          
           <Route path="/owner/dashboard" element={<OwnerDashboard />} />
           <Route path="/owner/properties" element={<MyProperties />} />
-          <Route path="/owner/add-property" element={<AddProperties />} />
           <Route path="/owner/check-payments" element={<CheckPayments />} />
           <Route path="/owner/view-purchases" element={<ViewPurchases />} />
+          <Route path="/register-properties" element={<RegisterProperties />} />
 
-          {/* Customer */}
+          
           <Route path="/customer/dashboard" element={<CustomerDashboard />} />
-          <Route path="/customer/purchases" element={<MyPurchase />} />
+          <Route path="/generate-control-number/:propertyId" element={<GenerateControlNumber />} />
 
-          {/* General */}
-          <Route path="/purchase" element={<Purchase />} />
+          <Route path="/customer/purchases" element={<MyPurchase />} />
+          <Route path="/customer/make-payments/:propertyId" element={<MakePayments />} />
+          <Route path="/customer/view-properties" element={<ViewProperties />} />
+          <Route path="/customer/view-purchases" element={<ViewPurchasesPage />} />
+          <Route path="/invoice" element={<InvoiceDetails />} />
+
+
+
         </Routes>
       </main>
     </div>
   );
+}
+
+const MakePaymentsWrapper = () => {
+  const { propertyId } = useParams();
+  return <MakePayments propertyId={propertyId} />;
 };
 
 export default App;

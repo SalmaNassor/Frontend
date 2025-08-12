@@ -1,15 +1,57 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FaUserAlt, FaLock } from 'react-icons/fa';
 
 const LoginPage = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    alert(`Logging in with:\nUsername: ${username}`);
-    // TODO: Login logic
+    setLoading(true);
+    setErrorMsg('');
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/users/login/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMsg(data.detail || 'Login failed');
+        setLoading(false);
+        return;
+      }
+
+      if (data.user && data.user.id) {
+        localStorage.setItem("userId", data.user?.id || data.id);
+      } else if (data.id) {
+        localStorage.setItem('userId', data.id);
+      }
+
+      alert(`Welcome, ${data.username || username}!`);
+      setLoading(false);
+
+      if (data.role === 'admin') {
+        navigate('/admin/dashboard');
+      } else if (data.role === 'owner') {
+        navigate('/owner/dashboard');
+      } else if (data.role === 'customer') {
+        navigate('/customer/dashboard');
+      } else {
+        navigate('/');
+      }
+
+    } catch (error) {
+      setErrorMsg('Network error, please try again later');
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,17 +96,18 @@ const LoginPage = () => {
             </div>
           </div>
 
-          <div className="flex justify-between items-center text-sm text-blue-700">
-            <Link to="/forgot-password" className="hover:underline">
-              Forgot Password?
-            </Link>
-          </div>
+          {errorMsg && (
+            <p className="text-red-600 text-sm text-center">{errorMsg}</p>
+          )}
 
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white font-semibold py-2.5 rounded-full shadow-md hover:bg-blue-700 transition text-sm"
+            disabled={loading}
+            className={`w-full bg-blue-600 text-white font-semibold py-2.5 rounded-full shadow-md hover:bg-blue-700 transition text-sm ${
+              loading ? 'opacity-60 cursor-not-allowed' : ''
+            }`}
           >
-            Login
+            {loading ? 'Logging in...' : 'Login'}
           </button>
         </form>
 

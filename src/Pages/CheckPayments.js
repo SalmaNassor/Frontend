@@ -1,181 +1,101 @@
 import React, { useState } from 'react';
 
+const initialPayments = [
+  {
+    id: 1,
+    customer: 'Amina Ali',
+    property: 'Ocean View Villa',
+    amount: '$250,000',
+    method: 'Bank Transfer',
+    date: '2025-06-25',
+    status: 'Paid',
+  },
+  {
+    id: 2,
+    customer: 'Salim Juma',
+    property: 'Town Plot 45',
+    amount: '$35,000',
+    method: 'Mobile Money',
+    date: '2025-06-24',
+    status: 'Pending',
+  },
+  {
+    id: 3,
+    customer: 'Fatma Said',
+    property: 'Luxury Apartment',
+    amount: '$120,000',
+    method: 'Cash',
+    date: '2025-06-23',
+    status: 'Paid',
+  },
+  {
+    id: 4,
+    customer: 'Mohammed Khalfan',
+    property: 'Beach Front House',
+    amount: '$300,000',
+    method: 'Bank Transfer',
+    date: '2025-06-22',
+    status: 'Failed',
+  },
+];
+
 const CheckPayments = () => {
-  const [paymentData, setPaymentData] = useState({
-    ownerName: '',
-    email: '',
-    phone: '',
-    propertyId: '',
-    amount: '',
-    paymentMethod: '',
-    cardNumber: '',
-    expiryDate: '',
-    cvv: '',
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setPaymentData({ ...paymentData, [name]: value });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert(`Payment of $${paymentData.amount} submitted for ${paymentData.ownerName}`);
-    setPaymentData({
-      ownerName: '',
-      email: '',
-      phone: '',
-      propertyId: '',
-      amount: '',
-      paymentMethod: '',
-      cardNumber: '',
-      expiryDate: '',
-      cvv: '',
-    });
-  };
+  const [payments, setPayments] = useState(initialPayments);
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
-      <div className="bg-white rounded-lg shadow-lg max-w-xl w-full p-8">
-        <h2 className="text-3xl font-bold mb-6 text-center text-blue-700">Check Payments</h2>
-        
-        <form onSubmit={handleSubmit} className="space-y-6">
-          
-          <div>
-            <label className="block mb-1 font-semibold text-gray-700">Owner Name</label>
-            <input
-              type="text"
-              name="ownerName"
-              value={paymentData.ownerName}
-              onChange={handleChange}
-              placeholder="Enter full name"
-              required
-              className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+    <div className="min-h-screen p-6 bg-gray-50">
+      {/* Button removed */}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block mb-1 font-semibold text-gray-700">Email Address</label>
-              <input
-                type="email"
-                name="email"
-                value={paymentData.email}
-                onChange={handleChange}
-                placeholder="example@mail.com"
-                required
-                className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
+      <h2 className="text-3xl font-semibold mb-6">Check Payments</h2>
 
-            <div>
-              <label className="block mb-1 font-semibold text-gray-700">Phone Number</label>
-              <input
-                type="tel"
-                name="phone"
-                value={paymentData.phone}
-                onChange={handleChange}
-                placeholder="+255 7XX XXX XXX"
-                required
-                className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block mb-1 font-semibold text-gray-700">Property ID</label>
-            <input
-              type="text"
-              name="propertyId"
-              value={paymentData.propertyId}
-              onChange={handleChange}
-              placeholder="Enter property ID"
-              required
-              className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="block mb-1 font-semibold text-gray-700">Amount (USD)</label>
-            <input
-              type="number"
-              name="amount"
-              value={paymentData.amount}
-              onChange={handleChange}
-              placeholder="Enter amount"
-              required
-              min="1"
-              className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="block mb-1 font-semibold text-gray-700">Payment Method</label>
-            <select
-              name="paymentMethod"
-              value={paymentData.paymentMethod}
-              onChange={handleChange}
-              required
-              className="w-full border border-gray-300 rounded px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select payment method</option>
-              <option value="Bank Transfer">Bank Transfer</option>
-              <option value="Mobile Money">Mobile Money</option>
-              <option value="Credit Card">Credit Card</option>
-              <option value="Cash">Cash</option>
-            </select>
-          </div>
-
-          {paymentData.paymentMethod === 'Credit Card' && (
-            <div className="space-y-4">
-              <div>
-                <label className="block mb-1 font-semibold text-gray-700">Card Number</label>
-                <input
-                  type="text"
-                  name="cardNumber"
-                  value={paymentData.cardNumber}
-                  onChange={handleChange}
-                  placeholder="1234 5678 9012 3456"
-                  maxLength={19}
-                  required
-                  className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">Expiry Date</label>
-                  <input
-                    type="month"
-                    name="expiryDate"
-                    value={paymentData.expiryDate}
-                    onChange={handleChange}
-                    required
-                    className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">CVV</label>
-                  <input
-                    type="password"
-                    name="cvv"
-                    value={paymentData.cvv}
-                    onChange={handleChange}
-                    maxLength={4}
-                    required
-                    className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded transition"
-          >
-            Confirm Payment
-          </button>
-        </form>
+      <div className="overflow-x-auto shadow rounded-lg bg-white">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-100">
+            <tr>
+              {['ID', 'Customer', 'Property', 'Amount', 'Method', 'Date', 'Status', 'Actions'].map(
+                (header) => (
+                  <th
+                    key={header}
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    {header}
+                  </th>
+                )
+              )}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {payments.map((payment) => (
+              <tr key={payment.id} className="hover:bg-gray-50">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.id}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{payment.customer}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.property}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.amount}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.method}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.date}</td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <span
+                    className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                      payment.status === 'Paid'
+                        ? 'bg-green-100 text-green-800'
+                        : payment.status === 'Pending'
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}
+                  >
+                    {payment.status}
+                  </span>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <button className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs">
+                    Confirm
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

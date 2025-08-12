@@ -5,14 +5,15 @@ import {
   FaBuilding,
   FaDollarSign,
   FaChartLine,
-  FaSignOutAlt,
+  FaSignOutAlt
 } from 'react-icons/fa';
+import Navbar from '../Components/Navbar'; // 🔹 Import Navbar
 
-// Sidebar Component
 const DashboardSidebar = ({ onNavigate, onLogout }) => (
   <aside className="w-64 bg-gray-900 text-white min-h-screen p-6 flex flex-col">
-    <h2 className="text-2xl font-bold mb-10">Admin Panel</h2>
-    <nav className="flex flex-col gap-4 flex-grow">
+    <h2 className="text-2xl font-bold mb-8">Admin Panel</h2>
+
+    <nav className="flex flex-col gap-4">
       <button
         onClick={() => onNavigate('/admin/dashboard')}
         className="hover:bg-gray-800 px-4 py-3 rounded flex items-center gap-3 transition"
@@ -20,10 +21,10 @@ const DashboardSidebar = ({ onNavigate, onLogout }) => (
         <FaUsers /> Dashboard
       </button>
       <button
-        onClick={() => onNavigate('/admin/view-properties')}
+        onClick={() => onNavigate('/admin/manage-properties')}
         className="hover:bg-gray-800 px-4 py-3 rounded flex items-center gap-3 transition"
       >
-        <FaBuilding /> View Properties
+        <FaBuilding /> Manage Properties
       </button>
       <button
         onClick={() => onNavigate('/admin/manage-purchases')}
@@ -32,30 +33,19 @@ const DashboardSidebar = ({ onNavigate, onLogout }) => (
         <FaDollarSign /> Manage Purchases
       </button>
       <button
-        onClick={() => onNavigate('/admin/manage-payments')}
-        className="hover:bg-gray-800 px-4 py-3 rounded flex items-center gap-3 transition"
-      >
-        <FaChartLine /> Manage Payments
-      </button>
-      <button
-        onClick={() => onNavigate('/admin/transactions')}
-        className="hover:bg-gray-800 px-4 py-3 rounded flex items-center gap-3 transition"
-      >
-        <FaChartLine /> Transactions
-      </button>
-      <button
         onClick={() => onNavigate('/admin/manage-users')}
         className="hover:bg-gray-800 px-4 py-3 rounded flex items-center gap-3 transition font-semibold"
       >
         <FaUsers /> Manage Users
       </button>
+
+      <button
+        onClick={onLogout}
+        className="bg-red-600 hover:bg-red-700 px-4 py-3 rounded flex items-center justify-center gap-2 font-semibold transition mt-4"
+      >
+        <FaSignOutAlt /> Logout
+      </button>
     </nav>
-    <button
-      onClick={onLogout}
-      className="mt-auto flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 py-3 rounded font-semibold transition"
-    >
-      <FaSignOutAlt /> Logout
-    </button>
   </aside>
 );
 
@@ -69,115 +59,94 @@ const AdminDashboard = () => {
   const handleLogout = () => {
     alert('Logged out. Please login again.');
     localStorage.clear();
-    navigate('/login');
+    navigate('/');
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      <DashboardSidebar onNavigate={handleNavigate} onLogout={handleLogout} />
+    <div className="flex flex-col min-h-screen bg-gray-100">
+      {/* 🔹 Navbar imewekwa juu */}
+      <Navbar />
 
-      <div className="flex-1 p-8">
-        {/* Header */}
-        <header className="flex items-center justify-end mb-8">
-          <div className="flex items-center gap-4 bg-white p-4 rounded-lg shadow">
-            <img
-              src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png"
-              alt="Admin Profile"
-              className="w-12 h-12 rounded-full"
-            />
-            <div>
-              <div className="font-semibold text-gray-900">Admin</div>
-              <div className="text-sm text-gray-500">Administrator</div>
-            </div>
-          </div>
-        </header>
+      <div className="flex flex-1">
+        <DashboardSidebar onNavigate={handleNavigate} onLogout={handleLogout} />
 
-        {/* Stats Section */}
-        <main>
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            {[
-              {
-                title: 'Total Users',
-                value: '1,234',
-                growth: '+12% from last month',
-                icon: <FaUsers className="text-3xl" />,
-                iconBg: 'bg-blue-600',
-              },
-              {
-                title: 'Total Properties',
-                value: '20',
-                growth: '+8% from last month',
-                icon: <FaBuilding className="text-3xl" />,
-                iconBg: 'bg-green-600',
-              },
-              {
-                title: 'Total Revenue',
-                value: '$24K',
-                growth: '+15% from last month',
-                icon: <FaDollarSign className="text-3xl" />,
-                iconBg: 'bg-purple-600',
-              },
-              {
-                title: 'Active Listings',
-                value: '20',
-                growth: '+5% from last month',
-                icon: <FaChartLine className="text-3xl" />,
-                iconBg: 'bg-orange-500',
-              },
-            ].map(({ title, value, growth, icon, iconBg }, idx) => (
-              <div
-                key={idx}
-                className="flex justify-between items-center bg-white p-6 rounded-lg shadow border border-gray-200"
-              >
-                <div>
-                  <h4 className="text-gray-700 font-semibold">{title}</h4>
-                  <h2 className="text-3xl font-bold">{value}</h2>
-                  <p className="text-green-600 text-sm mt-1">{growth}</p>
-                </div>
+        <div className="flex-1 p-8">
+          <header className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-800">Welcome, Admin</h1>
+          </header>
+
+          <main>
+            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+              {[
+                {
+                  title: 'Total Users',
+                  value: '1,234',
+                  growth: '+12% from last month',
+                  icon: <FaUsers className="text-3xl" />,
+                  iconBg: 'bg-blue-600',
+                },
+                {
+                  title: 'Total Properties',
+                  value: '20',
+                  growth: '+8% from last month',
+                  icon: <FaBuilding className="text-3xl" />,
+                  iconBg: 'bg-green-600',
+                },
+                {
+                  title: 'Total Revenue',
+                  value: '$24K',
+                  growth: '+15% from last month',
+                  icon: <FaDollarSign className="text-3xl" />,
+                  iconBg: 'bg-purple-600',
+                },
+                {
+                  title: 'Active Listings',
+                  value: '20',
+                  growth: '+5% from last month',
+                  icon: <FaChartLine className="text-3xl" />,
+                  iconBg: 'bg-orange-500',
+                }
+              ].map(({ title, value, growth, icon, iconBg }, idx) => (
                 <div
-                  className={`${iconBg} text-white rounded-full p-4 flex items-center justify-center`}
+                  key={idx}
+                  className="flex justify-between items-center bg-white p-6 rounded-lg shadow border border-gray-200"
                 >
-                  {icon}
+                  <div>
+                    <h4 className="text-gray-700 font-semibold">{title}</h4>
+                    <h2 className="text-3xl font-bold">{value}</h2>
+                    <p className="text-green-600 text-sm mt-1">{growth}</p>
+                  </div>
+                  <div
+                    className={`${iconBg} text-white rounded-full p-4 flex items-center justify-center`}
+                  >
+                    {icon}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </section>
+              ))}
+            </section>
 
-          {/* Actions Section */}
-          <section className="flex flex-wrap gap-4">
-            <button
-              onClick={() => handleNavigate('/admin/view-properties')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg shadow font-semibold transition"
-            >
-              View Properties
-            </button>
-            <button
-              onClick={() => handleNavigate('/admin/manage-purchases')}
-              className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg shadow font-semibold transition"
-            >
-              Manage Purchases
-            </button>
-            <button
-              onClick={() => handleNavigate('/admin/manage-payments')}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg shadow font-semibold transition"
-            >
-              Manage Payments
-            </button>
-            <button
-              onClick={() => handleNavigate('/admin/transactions')}
-              className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg shadow font-semibold transition"
-            >
-              Transactions
-            </button>
-            {/* Hii ni button mpya ya Manage Users */}
-            <button
-              onClick={() => handleNavigate('/admin/manage-users')}
-              className="bg-blue-800 hover:bg-blue-900 text-white px-6 py-3 rounded-lg shadow font-semibold transition"
-            >
-              Manage Users
-            </button>
-          </section>
-        </main>
+            <section className="flex flex-wrap gap-4">
+              <button
+                onClick={() => handleNavigate('/admin/manage-properties')}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg shadow font-semibold transition"
+              >
+                Manage Properties
+              </button>
+              <button
+                onClick={() => handleNavigate('/admin/manage-purchases')}
+                className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg shadow font-semibold transition"
+              >
+                Manage Purchases
+              </button>
+              <button
+                onClick={() => handleNavigate('/admin/manage-users')}
+                className="bg-blue-800 hover:bg-blue-900 text-white px-6 py-3 rounded-lg shadow font-semibold transition"
+              >
+                Manage Users
+              </button>
+            </section>
+          </main>
+        </div>
       </div>
     </div>
   );

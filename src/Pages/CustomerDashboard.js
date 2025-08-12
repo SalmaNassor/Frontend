@@ -1,119 +1,123 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   FaHome,
   FaListUl,
   FaShoppingCart,
   FaMoneyCheckAlt,
-  FaUserCircle,
   FaSignOutAlt
 } from 'react-icons/fa';
+import Navbar from '../Components/Navbar';  // Hapa tume-import Navbar
 
 const CustomerDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [user] = useState(null);
+
+  const menuItems = [
+    { label: 'Dashboard', icon: <FaHome />, path: '/customer/dashboard' },
+    { label: 'View Properties', icon: <FaListUl />, path: '/customer/view-properties' },
+    { label: 'View Purchases', icon: <FaShoppingCart />, path: '/customer/purchases' },
+    { label: 'Make Payments', icon: <FaMoneyCheckAlt />, path: '/customer/make-payments' },
+  ];
 
   const handleLogout = () => {
-    alert("You have been logged out.");
     localStorage.clear();
-    navigate('/login');
+    navigate('/');
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-100 text-gray-800">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-2xl font-bold text-blue-700">Customer</h2>
-        </div>
-        <ul className="flex-grow">
-          <li
-            onClick={() => navigate('/customer/dashboard')}
-            className="flex items-center gap-3 px-6 py-4 cursor-pointer hover:bg-blue-50 transition"
-          >
-            <FaHome className="text-blue-600" /> Home
-          </li>
-          <li
-            onClick={() => navigate('/properties')}
-            className="flex items-center gap-3 px-6 py-4 cursor-pointer hover:bg-blue-50 transition"
-          >
-            <FaListUl className="text-blue-600" /> View Properties
-          </li>
-          <li
-            onClick={() => navigate('/customer/purchases')}
-            className="flex items-center gap-3 px-6 py-4 cursor-pointer hover:bg-blue-50 transition"
-          >
-            <FaShoppingCart className="text-blue-600" /> My Purchases
-          </li>
-          <li
-            onClick={() => navigate('/customer/payments')}
-            className="flex items-center gap-3 px-6 py-4 cursor-pointer hover:bg-blue-50 transition"
-          >
-            <FaMoneyCheckAlt className="text-blue-600" /> Payments
-          </li>
-          <li
-            onClick={() => navigate('/customer/profile')}
-            className="flex items-center gap-3 px-6 py-4 cursor-pointer hover:bg-blue-50 transition"
-          >
-            <FaUserCircle className="text-blue-600" /> Profile
-          </li>
-          <li
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-6 py-4 cursor-pointer text-red-600 hover:bg-red-50 transition"
-          >
-            <FaSignOutAlt /> Logout
-          </li>
-        </ul>
-      </aside>
+    <div className="flex flex-col min-h-screen bg-gradient-to-r from-blue-50 to-blue-100 text-gray-900">
+      
+      {/* Navbar iko hapa juu */}
+      <Navbar />
 
-      {/* Main Content */}
-      <main className="flex-grow p-10">
-        <header className="flex justify-between items-center mb-10">
-          <h1 className="text-3xl font-bold text-blue-800">Welcome to Customer Dashboard</h1>
-          <div className="flex items-center gap-3">
-            <FaUserCircle className="text-4xl text-blue-600" />
-            <span className="text-lg font-medium">Customer User</span>
+      <div className="flex flex-1">
+        {/* Sidebar */}
+        <aside className="w-72 bg-white shadow-lg flex flex-col">
+          <div className="p-6 border-b border-gray-200">
+            <h2 className="text-3xl font-extrabold text-blue-700">Customer</h2>
           </div>
-        </header>
-
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
-          <div className="bg-white border border-gray-200 rounded-lg shadow p-6 text-center">
-            <h3 className="text-lg font-semibold mb-1">Properties Viewed</h3>
-            <p className="text-3xl font-bold text-blue-700">15</p>
-          </div>
-          <div className="bg-white border border-gray-200 rounded-lg shadow p-6 text-center">
-            <h3 className="text-lg font-semibold mb-1">Purchases</h3>
-            <p className="text-3xl font-bold text-blue-700">3</p>
-          </div>
-          <div className="bg-white border border-gray-200 rounded-lg shadow p-6 text-center">
-            <h3 className="text-lg font-semibold mb-1">Total Payments</h3>
-            <p className="text-3xl font-bold text-blue-700">$75,000</p>
-          </div>
-        </section>
-
-        <section>
-          <h2 className="text-2xl font-semibold mb-6">Quick Actions</h2>
-          <div className="flex flex-wrap gap-4">
+          <nav className="flex-grow mt-6">
+            <ul>
+              {menuItems.map(({ label, icon, path }, idx) => {
+                const isActive = location.pathname === path;
+                return (
+                  <li
+                    key={idx}
+                    onClick={() => navigate(path)}
+                    className={`flex items-center gap-4 px-8 py-4 text-lg font-medium cursor-pointer rounded-lg mb-2
+                      transition-colors
+                      ${isActive ? 'bg-blue-600 text-white shadow-md' : 'text-gray-700 hover:bg-blue-100 hover:text-blue-700'}`}
+                  >
+                    <span className={`${isActive ? 'text-white' : 'text-blue-600'}`}>{icon}</span> {label}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="p-6 border-t border-gray-200">
             <button
-              onClick={() => navigate('/properties')}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow transition"
+              onClick={handleLogout}
+              className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition shadow-md"
             >
-              Browse Properties
-            </button>
-            <button
-              onClick={() => navigate('/customer/purchases')}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow transition"
-            >
-              View Purchases
-            </button>
-            <button
-              onClick={() => navigate('/customer/payments')}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow transition"
-            >
-              Check Payments
+              <FaSignOutAlt className="inline mr-2" /> Logout
             </button>
           </div>
-        </section>
-      </main>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-grow p-10">
+          <header className="mb-12">
+            <h1 className="text-4xl font-extrabold text-blue-800 tracking-wide">
+              Welcome{user ? `, ${user.name}` : ' Customer'}
+            </h1>
+          </header>
+
+          {/* Stats Cards */}
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-10 mb-16">
+            {[
+              { title: 'Properties Viewed', value: 15 },
+              { title: 'Purchases', value: 3 },
+              { title: 'Total Payments', value: '$75,000' },
+            ].map(({ title, value }, idx) => (
+              <div
+                key={idx}
+                className="bg-white rounded-xl shadow-lg p-10 flex flex-col items-center justify-center
+                  transform hover:scale-105 transition-transform duration-300 cursor-default"
+              >
+                <h3 className="text-xl font-semibold text-gray-700 mb-6">{title}</h3>
+                <p className="text-6xl font-extrabold text-blue-700">{value}</p>
+              </div>
+            ))}
+          </section>
+
+          {/* Quick Actions */}
+          <section>
+            <h2 className="text-3xl font-bold text-gray-800 mb-8">Quick Actions</h2>
+            <div className="flex flex-wrap gap-8">
+              <button
+                onClick={() => navigate('/customer/view-properties')}
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-5 px-10 rounded-xl shadow-lg transition duration-300"
+              >
+                Browse Properties
+              </button>
+              <button
+                onClick={() => navigate('/customer/purchases')}
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-5 px-10 rounded-xl shadow-lg transition duration-300"
+              >
+                View Purchases
+              </button>
+              <button
+                onClick={() => navigate('/customer/make-payments')}
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-5 px-10 rounded-xl shadow-lg transition duration-300"
+              >
+                Make Payments
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   );
 };

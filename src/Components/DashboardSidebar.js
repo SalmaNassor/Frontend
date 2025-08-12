@@ -19,10 +19,10 @@ const DashboardSidebar = ({ userRole, onLogout }) => {
       { name: 'Dashboard', path: '/admin', icon: <FaTachometerAlt /> },
       { name: 'Manage Users', path: '/admin/manage-users', icon: <FaUsers /> },
       { name: 'Register Properties', path: '/admin/register-properties', icon: <FaPlusCircle /> },
-      { name: 'View Properties', path: '/admin/view-properties', icon: <FaHome /> },
+      { name: 'Manage Properties', path: '/admin/manage-properties', icon: <FaHome /> },
       { name: 'Manage Purchases', path: '/admin/manage-purchases', icon: <FaShoppingCart /> },
       { name: 'Manage Payments', path: '/admin/manage-payments', icon: <FaFileInvoiceDollar /> },
-      { name: 'Transactions', path: '/admin/transactions', icon: <FaDollarSign /> },
+      // { name: 'Transactions', path: '/admin/transactions', icon: <FaDollarSign /> },
     ],
     owner: [
       { name: 'Dashboard', path: '/owner', icon: <FaTachometerAlt /> },

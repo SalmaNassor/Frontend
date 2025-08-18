@@ -49,7 +49,7 @@ const RegisterPage = () => {
       if (response.ok) {
         setSuccess('Registration successful! Redirecting to login...');
         setTimeout(() => {
-          navigate('/login');
+          navigate('/');
         }, 2000);
       } else {
         const data = await response.json();
@@ -170,7 +170,7 @@ const RegisterPage = () => {
 
         <p className="mt-4 text-center text-gray-600 text-sm">
           Already have an account?{' '}
-          <Link to="/login" className="text-blue-700 hover:underline font-semibold">
+          <Link to="/" className="text-blue-700 hover:underline font-semibold">
             Login here
           </Link>
         </p>

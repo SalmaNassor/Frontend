@@ -109,7 +109,7 @@ const CustomerDashboard = () => {
                 View Purchases
               </button>
               <button
-                onClick={() => navigate('/customer/make-payments')}
+                onClick={() => navigate('/customer/make-payments/${id}')}
                 className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-5 px-10 rounded-xl shadow-lg transition duration-300"
               >
                 Make Payments

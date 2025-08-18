@@ -10,49 +10,48 @@ const LoginPage = () => {
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setErrorMsg('');
+  e.preventDefault();
+  setLoading(true);
+  setErrorMsg('');
 
-    try {
-      const response = await fetch('http://127.0.0.1:8000/api/users/login/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
+  try {
+    const response = await fetch('http://127.0.0.1:8000/api/users/login/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (!response.ok) {
-        setErrorMsg(data.detail || 'Login failed');
-        setLoading(false);
-        return;
-      }
-
-      if (data.user && data.user.id) {
-        localStorage.setItem("userId", data.user?.id || data.id);
-      } else if (data.id) {
-        localStorage.setItem('userId', data.id);
-      }
-
-      alert(`Welcome, ${data.username || username}!`);
+    if (!response.ok) {
+      setErrorMsg(data.detail || 'Login failed');
       setLoading(false);
-
-      if (data.role === 'admin') {
-        navigate('/admin/dashboard');
-      } else if (data.role === 'owner') {
-        navigate('/owner/dashboard');
-      } else if (data.role === 'customer') {
-        navigate('/customer/dashboard');
-      } else {
-        navigate('/');
-      }
-
-    } catch (error) {
-      setErrorMsg('Network error, please try again later');
-      setLoading(false);
+      return;
     }
-  };
+
+    console.log("User login successful:", data);
+
+    // Use `data` instead of `response.data`
+    const userId = data.user?.id || data.id;
+    const role = data.user?.role || data.role;
+    const userName = data.user?.username || data.username || username;
+
+    localStorage.setItem("userId", userId);
+    localStorage.setItem("role", role);
+
+    alert(`Welcome, ${userName}!`);
+    setLoading(false);
+
+    if (role === 'admin') navigate('/admin/dashboard');
+    else if (role === 'owner') navigate('/owner/dashboard');
+    else if (role === 'customer') navigate('/customer/dashboard');
+    else navigate('/');
+  } catch (error) {
+    console.error("Login error:", error);
+    setErrorMsg('Network error, please try again later');
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-4">
@@ -61,9 +60,7 @@ const LoginPage = () => {
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label htmlFor="username" className="block text-sm font-medium mb-1 text-blue-700">
-              Username
-            </label>
+            <label htmlFor="username" className="block text-sm font-medium mb-1 text-blue-700">Username</label>
             <div className="relative">
               <FaUserAlt className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-600" size={16} />
               <input
@@ -79,9 +76,7 @@ const LoginPage = () => {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-1 text-blue-700">
-              Password
-            </label>
+            <label htmlFor="password" className="block text-sm font-medium mb-1 text-blue-700">Password</label>
             <div className="relative">
               <FaLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-600" size={16} />
               <input
@@ -96,16 +91,12 @@ const LoginPage = () => {
             </div>
           </div>
 
-          {errorMsg && (
-            <p className="text-red-600 text-sm text-center">{errorMsg}</p>
-          )}
+          {errorMsg && <p className="text-red-600 text-sm text-center">{errorMsg}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className={`w-full bg-blue-600 text-white font-semibold py-2.5 rounded-full shadow-md hover:bg-blue-700 transition text-sm ${
-              loading ? 'opacity-60 cursor-not-allowed' : ''
-            }`}
+            className={`w-full bg-blue-600 text-white font-semibold py-2.5 rounded-full shadow-md hover:bg-blue-700 transition text-sm ${loading ? 'opacity-60 cursor-not-allowed' : ''}`}
           >
             {loading ? 'Logging in...' : 'Login'}
           </button>
@@ -113,9 +104,7 @@ const LoginPage = () => {
 
         <p className="mt-6 text-center text-blue-700 text-sm">
           Don't have an account?{' '}
-          <Link to="/register" className="font-semibold hover:underline text-blue-600">
-            Create one
-          </Link>
+          <Link to="/register" className="font-semibold hover:underline text-blue-600">Create one</Link>
         </p>
       </div>
     </div>

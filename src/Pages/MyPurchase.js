@@ -1,190 +1,129 @@
-import React, { useState } from 'react';
+// src/Pages/MyPurchases.js
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { FaDollarSign, FaMapMarkerAlt } from "react-icons/fa";
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import L from "leaflet";
 
-const purchases = [
-  {
-    id: 1,
-    image: 'https://scontent.fznz1-1.fna.fbcdn.net/v/t39.30808-6/480256417_1154222866491351_1351077876913722990_n.jpg',
-    name: 'Nyumba ya Kisasa - Mombasa',
-    price: '$45,000',
-    date: '2025-07-20',
-    status: 'Paid',
-    buyer: 'Juma Omary',
-    contact: '+255 712 345 678',
-  },
-  {
-    id: 2,
-    image: 'https://scontent.fznz1-1.fna.fbcdn.net/v/t1.6435-9/64583285_478695636271914_3365622104987795456_n.jpg',
-    name: 'Nyumba ya Ghorofa - Dar',
-    price: '$70,000',
-    date: '2025-07-18',
-    status: 'Paid',
-    buyer: 'Asha Suleiman',
-    contact: '+255 713 456 789',
-  },
-  {
-    id: 3,
-    image: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgkgx_NO4j2NfiUwPdcII5p9w21EISNdCJbIDPAptFFC2xc2HsrjI-ZFhaWmhGTU2PNO8b4EFqqEbKRRcF0InkxoXTfj3u1gh2UW_44S9aNsRQdrZ1cLq68R9yEx2oSrV2oDZnYJ09l9-U/s1600/gorofa+byeupe.jpg',
-    name: 'Ghorofa Byeupe - Zanzibar',
-    price: '$55,000',
-    date: '2025-07-15',
-    status: 'Paid',
-    buyer: 'Fatma Mohamed',
-    contact: '+255 718 555 888',
-  },
-  {
-    id: 4,
-    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5SyrJ0p3i_XnprmzvEb4VhJYePa4g-2mbOCubLQcImtFTXihv8HggoOXbDReboIwkKBs&usqp=CAU',
-    name: 'Nyumba ya Kisasa - Mwanza',
-    price: '$38,000',
-    date: '2025-07-10',
-    status: 'Paid',
-    buyer: 'Salma Abdallah',
-    contact: '+255 716 111 222',
-  },
-  {
-    id: 5,
-    image: 'https://habarileo.co.tz/wp-content/uploads/2022/09/2afc685c79d963dd1d77b1feb7af074c-780x470.jpg',
-    name: 'Nyumba ya Kisasa - Arusha',
-    price: '$50,000',
-    date: '2025-07-05',
-    status: 'Paid',
-    buyer: 'Hassan Musa',
-    contact: '+255 719 999 777',
-  },
-  {
-    id: 6,
-    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyB-okoNE_v9Hslg68VS2JwBD9xWuoxpJuI1mvUwq6P8vP2jzO7k5njnxrzmkznGLovMk&usqp=CAU',
-    name: 'Ghorofa Mpya - Dodoma',
-    price: '$65,000',
-    date: '2025-07-01',
-    status: 'Paid',
-    buyer: 'Rehema Jafari',
-    contact: '+255 715 333 444',
-  },
-];
+// Fix ya default marker ya Leaflet
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl:
+    "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.3/dist/images/marker-shadow.png",
+});
 
-const ViewPurchasesPage = () => {
-  const [selectedInvoice, setSelectedInvoice] = useState(null);
+const MyPurchases = () => {
+  const [purchases, setPurchases] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
-  const handleViewInvoice = (purchase) => {
-    setSelectedInvoice({
-      id: purchase.id,
-      propertyName: purchase.name,
-      price: purchase.price,
-      purchaseDate: purchase.date,
-      paymentStatus: purchase.status,
-      buyerName: purchase.buyer,
-      buyerContact: purchase.contact,
-    });
-  };
+  useEffect(() => {
+    const fetchPurchases = async () => {
+      try {
+        setLoading(true);
+        const customerId = 4; // Badilisha kwa user aliye logged in
+        const response = await axios.get(
+          `http://127.0.0.1:8000/api/purchases/?customer=${customerId}`
+        );
 
-  const handleBack = () => setSelectedInvoice(null);
+        // Filter tu properties zenye status "Completed"
+        const completedPurchases = response.data.filter(
+          (purchase) => purchase.status.toLowerCase() === "completed"
+        );
 
-  if (selectedInvoice) {
-    return (
-      <div style={styles.container}>
-        <h2 style={styles.header}>Invoice Details</h2>
+        setPurchases(completedPurchases);
+      } catch (err) {
+        console.error("Error fetching purchases:", err);
+        setError("Failed to fetch purchases. Check backend.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPurchases();
+  }, []);
 
-        <div style={styles.card}><p style={styles.label}>Invoice ID:</p><p style={styles.value}>{selectedInvoice.id}</p></div>
-        <div style={styles.card}><p style={styles.label}>Property Name:</p><p style={styles.value}>{selectedInvoice.propertyName}</p></div>
-        <div style={styles.card}><p style={styles.label}>Amount Paid:</p><p style={{ ...styles.value, ...styles.price }}>{selectedInvoice.price}</p></div>
-        <div style={styles.card}><p style={styles.label}>Payment Date:</p><p style={styles.value}>{selectedInvoice.purchaseDate}</p></div>
-        <div style={styles.card}><p style={styles.label}>Payment Status:</p><p style={{ ...styles.value, ...(selectedInvoice.paymentStatus === 'Paid' ? styles.paid : styles.pending) }}>{selectedInvoice.paymentStatus}</p></div>
-        <div style={styles.card}><p style={styles.label}>Buyer Name:</p><p style={styles.value}>{selectedInvoice.buyerName}</p></div>
-        <div style={styles.card}><p style={styles.label}>Buyer Contact:</p><p style={styles.value}>{selectedInvoice.buyerContact}</p></div>
-
-        <button style={styles.backButton} onClick={handleBack}>Back to Purchases</button>
-      </div>
-    );
-  }
+  if (loading) return <p className="text-center mt-10">Loading purchases...</p>;
+  if (error) return <p className="text-center mt-10 text-red-500">{error}</p>;
+  if (purchases.length === 0)
+    return <p className="text-center mt-10">No completed purchases found.</p>;
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <h1 className="text-4xl font-bold mb-10 text-center text-gray-800">📄 My Purchases</h1>
+    <div className="min-h-screen bg-gray-100 p-6">
+      <h1 className="text-3xl font-bold text-center mb-8">
+        My Completed Purchases
+      </h1>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {purchases.map((purchase) => (
-          <div key={purchase.id} className="bg-white rounded-2xl shadow-md overflow-hidden transition hover:shadow-xl">
-            <img src={purchase.image} alt={purchase.name} className="h-56 w-full object-cover" />
-            <div className="p-4">
-              <h2 className="text-xl font-semibold text-gray-800">{purchase.name}</h2>
-              <p className="text-gray-600 mt-1">💰 Price: <span className="font-medium">{purchase.price}</span></p>
-              <p className="text-gray-600">📅 Date: {purchase.date}</p>
-              <p className="text-green-600 font-semibold">✅ Status: {purchase.status}</p>
-              <div className="mt-4 border-t pt-3">
-                <p className="text-sm text-gray-700">👤 Buyer: {purchase.buyer}</p>
-                <p className="text-sm text-gray-700">📞 Contact: {purchase.contact}</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {purchases.map((purchase) => {
+          const hasLocation =
+            purchase.latitude !== null && purchase.longitude !== null;
+          const latitude = purchase.latitude;
+          const longitude = purchase.longitude;
+
+          return (
+            <div
+              key={purchase.purchaseID}
+              className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition"
+            >
+              <img
+                src={purchase.property_image || "https://via.placeholder.com/250"}
+                alt={purchase.property_title}
+                className="w-full h-48 object-cover cursor-pointer"
+                onClick={() =>
+                  navigate(`/property/${purchase.propertyID || purchase.purchaseID}`)
+                }
+              />
+              <div className="p-4">
+                <h2 className="text-xl font-semibold mb-2">
+                  {purchase.property_title}
+                </h2>
+
+                <p className="text-lg text-green-600 font-bold mb-2 flex items-center gap-1">
+                  <FaDollarSign /> ${purchase.property_price}
+                </p>
+
+                {/* Status imeongezwa hapa */}
+                <p className="text-sm font-semibold text-blue-600 mb-2">
+                  Status: {purchase.status}
+                </p>
+
+                <p className="text-sm mb-2 flex items-center gap-1">
+              <FaMapMarkerAlt className="text-blue-500" /> Location:
+               {hasLocation && latitude !== undefined && longitude !== undefined
+             ? ` ${Number(latitude).toFixed(5)}, ${Number(longitude).toFixed(5)}`
+            : " N/A"}
+              </p>
+
+
+                {hasLocation && (
+                  <div className="mb-3 h-48 rounded overflow-hidden">
+                    <MapContainer
+                      center={[latitude, longitude]}
+                      zoom={13}
+                      scrollWheelZoom={false}
+                      style={{ height: "100%", width: "100%" }}
+                    >
+                      <TileLayer
+                        attribution='&copy; <a href="https://osm.org/copyright">OpenStreetMap</a>'
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      />
+                      <Marker position={[latitude, longitude]}>
+                        <Popup>{purchase.property_title}</Popup>
+                      </Marker>
+                    </MapContainer>
+                  </div>
+                )}
               </div>
-
-              <button
-                onClick={() => handleViewInvoice(purchase)}
-                className="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition"
-              >
-                View Invoice
-              </button>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
 };
 
-const styles = {
-  container: {
-    maxWidth: '700px',
-    margin: 'auto',
-    padding: '20px',
-    backgroundColor: '#f9fafb',
-    minHeight: '100vh',
-  },
-  header: {
-    fontSize: '28px',
-    fontWeight: 'bold',
-    marginBottom: '25px',
-    textAlign: 'center',
-    color: '#2a2f4a',
-  },
-  card: {
-    backgroundColor: '#fff',
-    padding: '15px',
-    borderRadius: '10px',
-    marginBottom: '15px',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
-  },
-  label: {
-    fontSize: '16px',
-    fontWeight: '600',
-    color: '#555',
-    marginBottom: '5px',
-  },
-  value: {
-    fontSize: '18px',
-    color: '#333',
-  },
-  price: {
-    color: '#4CAF50',
-    fontWeight: 'bold',
-  },
-  paid: {
-    color: '#28a745',
-    fontWeight: '700',
-  },
-  pending: {
-    color: '#ffc107',
-    fontWeight: '700',
-  },
-  backButton: {
-    marginTop: '30px',
-    backgroundColor: '#4a90e2',
-    color: '#fff',
-    padding: '12px 20px',
-    border: 'none',
-    borderRadius: '8px',
-    fontSize: '16px',
-    fontWeight: '600',
-    cursor: 'pointer',
-  },
-};
-
-export default ViewPurchasesPage;
+export default MyPurchases;

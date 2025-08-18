@@ -1,99 +1,101 @@
-import React, { useState } from 'react';
-
-const initialPayments = [
-  {
-    id: 1,
-    customer: 'Amina Ali',
-    property: 'Ocean View Villa',
-    amount: '$250,000',
-    method: 'Bank Transfer',
-    date: '2025-06-25',
-    status: 'Paid',
-  },
-  {
-    id: 2,
-    customer: 'Salim Juma',
-    property: 'Town Plot 45',
-    amount: '$35,000',
-    method: 'Mobile Money',
-    date: '2025-06-24',
-    status: 'Pending',
-  },
-  {
-    id: 3,
-    customer: 'Fatma Said',
-    property: 'Luxury Apartment',
-    amount: '$120,000',
-    method: 'Cash',
-    date: '2025-06-23',
-    status: 'Paid',
-  },
-  {
-    id: 4,
-    customer: 'Mohammed Khalfan',
-    property: 'Beach Front House',
-    amount: '$300,000',
-    method: 'Bank Transfer',
-    date: '2025-06-22',
-    status: 'Failed',
-  },
-];
+import React, { useEffect, useState } from "react";
 
 const CheckPayments = () => {
-  const [payments, setPayments] = useState(initialPayments);
+  const [payments, setPayments] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Function ya fetch payments
+  const fetchPayments = async () => {
+  try {
+    const res = await fetch("http://127.0.0.1:8000/api/payments/");
+    if (!res.ok) throw new Error("Failed to fetch payments");
+    const data = await res.json();
+
+    // Remove filtering to show all payments
+    setPayments(data);
+  } catch (err) {
+    console.error("Error fetching payments:", err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+  useEffect(() => {
+    fetchPayments(); // fetch first time
+
+    // Polling: fetch every 5 seconds
+    const interval = setInterval(() => {
+      fetchPayments();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  if (loading) return <div className="p-6 text-gray-700">Loading payments...</div>;
 
   return (
-    <div className="min-h-screen p-6 bg-gray-50">
-      {/* Button removed */}
+    <div className="min-h-screen p-6 bg-gray-100">
+      <h2 className="text-3xl font-semibold mb-6 text-gray-800">Check Payments</h2>
 
-      <h2 className="text-3xl font-semibold mb-6">Check Payments</h2>
-
-      <div className="overflow-x-auto shadow rounded-lg bg-white">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-100">
+      <div className="overflow-x-auto shadow-lg rounded-lg bg-white">
+        <table className="min-w-full divide-y divide-gray-300">
+          <thead className="bg-blue-600 text-white">
             <tr>
-              {['ID', 'Customer', 'Property', 'Amount', 'Method', 'Date', 'Status', 'Actions'].map(
-                (header) => (
-                  <th
-                    key={header}
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    {header}
-                  </th>
-                )
-              )}
+              {[
+                "Payment ID",                
+                "Customer Name",
+                "Property Name",
+                "Amount",
+                "Method",
+                "Date Paid",
+                "Status",
+              ].map((header) => (
+                <th
+                  key={header}
+                  className="px-6 py-3 text-left text-sm font-semibold tracking-wider"
+                >
+                  {header}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {payments.map((payment) => (
-              <tr key={payment.id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.id}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{payment.customer}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.property}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.amount}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.method}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{payment.date}</td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span
-                    className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                      payment.status === 'Paid'
-                        ? 'bg-green-100 text-green-800'
-                        : payment.status === 'Pending'
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-red-100 text-red-800'
-                    }`}
-                  >
-                    {payment.status}
-                  </span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <button className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs">
-                    Confirm
-                  </button>
+            {payments.length > 0 ? (
+              payments.map((payment, index) => (
+                <tr
+                  key={payment.id}
+                  className={index % 2 === 0 ? "bg-gray-50 hover:bg-gray-100" : "bg-gray-100 hover:bg-gray-200"}
+                >
+                  <td className="px-6 py-3 text-sm text-gray-700">{payment.id}</td>                 
+                  <td className="px-6 py-3 text-sm text-gray-900 font-medium">{payment.customer_name}</td>
+                  <td className="px-6 py-3 text-sm text-gray-700">{payment.property_title}</td>
+                  <td className="px-6 py-3 text-sm text-gray-700">${payment.amount}</td>
+                  <td className="px-6 py-3 text-sm text-gray-700">{payment.method || "N/A"}</td>
+                  <td className="px-6 py-3 text-sm text-gray-700">
+                    {new Date(payment.date_paid).toLocaleDateString()}
+                  </td>
+                  <td className="px-6 py-3 text-sm">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                        payment.status === "completed"
+                          ? "bg-green-100 text-green-800"
+                          : payment.status === "pending"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : "bg-red-100 text-red-800"
+                      }`}
+                    >
+                      {payment.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="8" className="text-center py-4 text-gray-500">
+                  No payment records found
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>

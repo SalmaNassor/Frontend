@@ -1,70 +1,72 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
 
 const ViewPurchases = () => {
   const [purchases, setPurchases] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchPurchases = async () => {
+      setIsLoading(true);
+      setError(null);
       try {
-        // const token = localStorage.getItem('token'); // token ya authentication
-        const response = await axios.get('http://localhost:8000/api/purchases/', {
+        const token = localStorage.getItem("token");
+        const res = await fetch("http://127.0.0.1:8000/api/owner/purchases/", {
           headers: {
-            // Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
         });
-        setPurchases(response.data);
+        if (!res.ok) throw new Error("Failed to fetch purchases");
+        let data = await res.json();
+
+        // ✅ Filter only completed purchases
+        data = data.filter(p => p.status === "completed");
+
+        setPurchases(data);
       } catch (err) {
-        console.error('Failed to fetch purchases:', err);
-        setError('Failed to load purchases.');
+        setError(err.message);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
     fetchPurchases();
   }, []);
 
-  if (loading) return <div className="text-center mt-6 text-gray-600">Loading purchases...</div>;
-  if (error) return <div className="text-center mt-6 text-red-500">{error}</div>;
+  if (isLoading) return <p>Loading purchases...</p>;
+  if (error) return <p className="text-red-600">{error}</p>;
+  if (purchases.length === 0) return <p>No completed purchases yet.</p>;
 
   return (
     <div className="p-6">
-      <h2 className="text-2xl font-semibold mb-4 text-center">View All Purchases</h2>
-      {purchases.length === 0 ? (
-        <p className="text-center text-gray-500">No purchases found.</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full bg-white shadow-md rounded border border-gray-200">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="py-3 px-4 border-b text-left">Property</th>
-                <th className="py-3 px-4 border-b text-left">Customer</th>
-                <th className="py-3 px-4 border-b text-left">Amount</th>
-                <th className="py-3 px-4 border-b text-left">Date</th>
-                <th className="py-3 px-4 border-b text-left">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {purchases.map((purchase) => (
-                <tr key={purchase.id} className="hover:bg-gray-50">
-                  <td className="py-2 px-4 border-b">{purchase.property_name}</td>
-                  <td className="py-2 px-4 border-b">{purchase.customer_name}</td>
-                  <td className="py-2 px-4 border-b">${purchase.amount}</td>
-                  <td className="py-2 px-4 border-b">{new Date(purchase.date).toLocaleDateString()}</td>
-                  <td className="py-2 px-4 border-b">
-                    <span className={`px-2 py-1 rounded text-sm ${purchase.status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                      {purchase.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <h2 className="text-2xl font-bold mb-4">View Purchases</h2>
+      <table className="w-full border-collapse border border-gray-300">
+        <thead>
+          <tr className="bg-gray-200">
+            <th className="border p-2">Purchase ID</th>
+            <th className="border p-2">Property</th>
+            <th className="border p-2">Customer</th>
+            <th className="border p-2">Amount</th>
+            <th className="border p-2">Method</th>
+            <th className="border p-2">Status</th>
+            <th className="border p-2">Purchase Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {purchases.map((p) => (
+            <tr key={p.purchaseID}>
+              <td className="border p-2">{p.purchaseID}</td>
+              <td className="border p-2">{p.property?.title}</td>
+              <td className="border p-2">{p.customer?.name}</td>
+              <td className="border p-2">Tzs {Number(p.amount).toLocaleString()}</td>
+              <td className="border p-2">{p.method}</td>
+              <td className="border p-2">{p.status}</td>
+              <td className="border p-2">{p.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

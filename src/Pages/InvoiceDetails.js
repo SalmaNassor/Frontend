@@ -1,35 +1,52 @@
-import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 
 const InvoiceDetails = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { purchase } = location.state || {};
+  const [invoices, setInvoices] = useState([]);
 
-  if (!purchase) {
-    return <div className="p-6 text-center">No Invoice Data Found</div>;
-  }
+  useEffect(() => {
+    const customerId = localStorage.getItem("customerId");
+    if (!customerId) return;
+
+    axios
+      .get(`http://127.0.0.1:8000/api/purchases/?customer=${customerId}`)
+      .then((response) => {
+        setInvoices(response.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching invoices:", error);
+      });
+  }, []);
 
   return (
-    <div className="max-w-3xl mx-auto p-6 bg-gray-100 min-h-screen">
-      <h2 className="text-3xl font-bold mb-8 text-center">Invoice Details</h2>
-
-      <div className="bg-white p-6 rounded shadow mb-4">
-        <p><strong>Invoice ID:</strong> {purchase.purchaseID}</p>
-        <p><strong>Property Name:</strong> {purchase.property.name}</p>
-        <p><strong>Amount Paid:</strong> ${purchase.amount}</p>
-        <p><strong>Payment Date:</strong> {purchase.date}</p>
-        <p><strong>Payment Status:</strong> {purchase.status}</p>
-        <p><strong>Buyer Name:</strong> {purchase.customer.name}</p>
-        <p><strong>Buyer Contact:</strong> {purchase.customer.phone || 'N/A'}</p>
-      </div>
-
-      <button
-        onClick={() => navigate(-1)}
-        className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded"
-      >
-        Back to Purchases
-      </button>
+    <div>
+      <h2>Invoice Details</h2>
+      {invoices.length === 0 ? (
+        <p>No completed payments yet.</p>
+      ) : (
+        <table border="1" cellPadding="10">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {invoices.map((invoice) => (
+              <tr key={invoice.id}>
+                <td>{invoice.property_title}</td>
+                <td>{invoice.customer_name}</td>
+                <td>{invoice.amount}</td>
+                <td>{new Date(invoice.date).toLocaleDateString()}</td>
+                <td>{invoice.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 };

@@ -6,12 +6,17 @@ import L from "leaflet";
 const MakePayments = () => {
   const { propertyId } = useParams();
 
+  // Print when component loads
+  console.log("MakePayments component loaded");
+
   const [propertyData, setPropertyData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
 
-  const [userId, setUserId] = useState(null);  
-  const [paidToId, setPaidToId] = useState(null); 
+  const [userId, setUserId] = useState(null);
+  const [paidToId, setPaidToId] = useState(null);
+
+  const paymentMethods = ["Bank Transfer", "Credit Card"];
 
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -28,9 +33,9 @@ const MakePayments = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
 
-  const paymentMethods = ["M-Pesa", "Airtel Money", "Tigo Pesa"];
-
   useEffect(() => {
+    console.log("useEffect triggered with propertyId:", propertyId);
+
     if (!propertyId) {
       setErrorMessage("Property ID not found from URL");
       setIsLoading(false);
@@ -41,6 +46,8 @@ const MakePayments = () => {
       setIsLoading(true);
       setErrorMessage(null);
       try {
+        console.log(`Fetching property details for ID: ${propertyId}`);
+
         const res = await fetch(`http://127.0.0.1:8000/api/properties/${propertyId}/`, {
           headers: {
             "Content-Type": "application/json",
@@ -50,11 +57,26 @@ const MakePayments = () => {
 
         if (!res.ok) throw new Error("Failed to load property details");
         const data = await res.json();
+        console.log("Property data from API:", data);
         setPropertyData(data);
 
-        // Set Owner id for payment "paidTo"
-        setPaidToId(data.owner?.id || data.user?.id || null);
+        const ownerId =
+          data?.owner?.id || 
+          data?.ownerproperty?.id || 
+          data?.ownerproperty || 
+          data?.user?.id || 
+          null;
+
+        if (!ownerId) {
+          console.warn("⚠ Owner ID not found in property data:", data);
+        } else {
+          console.log("✅ Owner ID found:", ownerId);
+        }
+
+        setPaidToId(ownerId ? Number(ownerId) : null);
+
       } catch (err) {
+        console.error("Error fetching property details:", err.message);
         setErrorMessage(err.message);
       } finally {
         setIsLoading(false);
@@ -63,8 +85,14 @@ const MakePayments = () => {
 
     const loadUserId = () => {
       const storedUserId = localStorage.getItem("userId");
-      if (!storedUserId) setErrorMessage("User ID not found. Please login first.");
-      setUserId(storedUserId);
+      if (!storedUserId) {
+        console.warn("User ID not found in localStorage. Please login first.");
+        setErrorMessage("User ID not found. Please login first.");
+        setUserId(null);
+      } else {
+        setUserId(Number(storedUserId));
+        console.log("userId from localStorage:", Number(storedUserId));
+      }
     };
 
     fetchPropertyDetails();
@@ -72,12 +100,21 @@ const MakePayments = () => {
   }, [propertyId]);
 
   const generateControlNumber = async () => {
-    if (!selectedPaymentMethod) {
-      setErrorMessage("Please select a payment method");
+    console.log("generateControlNumber called");
+    if (!phoneNumber.trim()) {
+      setErrorMessage("Please enter your phone number (used as CM Number, 9 digits)");
+      console.warn("Phone number not provided or empty");
       return;
     }
-    if (phoneNumber.length !== 9 || !/^\d{9}$/.test(phoneNumber)) {
-      setErrorMessage("Phone number must be 9 digits");
+    if (!/^\d{9}$/.test(phoneNumber)) {
+      setErrorMessage("Phone number must be exactly 9 digits");
+      console.warn("Phone number format invalid:", phoneNumber);
+      return;
+    }
+
+    if (!selectedPaymentMethod) {
+      setErrorMessage("Please select a payment method");
+      console.warn("Payment method not selected");
       return;
     }
 
@@ -85,36 +122,43 @@ const MakePayments = () => {
     setIsGenerating(true);
 
     try {
+      console.log("Sending request to generate control number...");
       const res = await fetch("http://127.0.0.1:8000/api/generate-control-number/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          cm_number: phoneNumber,
           amount: propertyData.price,
           phone_number: phoneNumber,
           payment_method: selectedPaymentMethod,
-          property_id: propertyId,
+          property_id: Number(propertyId),
           purpose: `Payment for property buying ${propertyData?.title}`,
         }),
       });
 
       if (!res.ok) {
         const errData = await res.json();
+        console.error("Failed to generate control number:", errData.error || "Unknown error");
         throw new Error(errData.error || "Failed to generate control number");
       }
       const data = await res.json();
       setControlNumber(data.control_number);
       setPaymentInstructions(data.instructions);
       setControlNumberGenerated(true);
+      console.log("Control number generated:", data.control_number);
+      console.log("Payment instructions:", data.instructions);
     } catch (err) {
       setErrorMessage(err.message);
+      console.error("Error in generateControlNumber:", err.message);
     } finally {
       setIsGenerating(false);
     }
   };
 
   const submitPayment = async () => {
+    console.log("submitPayment called");
     if (
       !amountInput.trim() ||
       !senderName.trim() ||
@@ -122,42 +166,70 @@ const MakePayments = () => {
       !controlNumberInput.trim()
     ) {
       setErrorMessage("Please fill in all payment details");
+      console.warn("Missing payment details");
       return;
     }
 
     if (senderPhone.length !== 9 || !/^\d{9}$/.test(senderPhone)) {
-      setErrorMessage("Payer phone number must be 9 digits");
+      setErrorMessage("Payer phone number must be exactly 9 digits");
+      console.warn("Invalid payer phone number:", senderPhone);
+      return;
+    }
+
+    const amount = parseFloat(amountInput);
+    if (isNaN(amount)) {
+      setErrorMessage("Invalid amount entered");
+      console.warn("Amount is not a number:", amountInput);
+      return;
+    }
+
+    if (amount !== Number(propertyData.price)) {
+      setErrorMessage(
+        `Amount paid must be exactly Tzs ${Number(propertyData.price).toLocaleString()}`
+      );
+      console.warn(`Amount paid ${amount} does not match property price ${propertyData.price}`);
+      return;
+    }
+
+    if (!userId || !paidToId || !propertyId) {
+      setErrorMessage("Missing user, owner or property information.");
+      console.warn("Missing userId, paidToId or propertyId", { userId, paidToId, propertyId });
       return;
     }
 
     setErrorMessage(null);
     setIsSubmittingPayment(true);
 
-    const datePaid = new Date().toISOString();
-
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/payment/", {
+      console.log("Submitting payment...");
+      const res = await fetch("http://127.0.0.1:8000/api/payments/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          property: propertyId,
-          paidFrom: userId,
-          paidTo: paidToId,
-          date_paid: datePaid,
+          property: Number(propertyId),
+          paidFrom: Number(userId),
+          paidTo: Number(paidToId),
+          amount: amount,
+          status: "completed",
           control_number: controlNumberInput,
-          amount: parseFloat(amountInput),
-          status: "pending",
+           method: selectedPaymentMethod, 
+           sender_name: senderName 
         }),
       });
 
       if (!res.ok) {
         const errData = await res.json();
+        console.error("Full server response:", errData);
+        console.error("Failed to submit payment:", errData.error || "Unknown error");
         throw new Error(errData.error || "Failed to submit payment");
       }
 
-      alert("Payment successful!");
+      alert("Payment successful! Thank you for your payment.");
+      console.log("Payment submitted successfully");
+
+      // Reset form
       setControlNumberGenerated(false);
       setControlNumber("");
       setPaymentInstructions("");
@@ -170,11 +242,11 @@ const MakePayments = () => {
       setErrorMessage(null);
     } catch (err) {
       setErrorMessage(err.message);
+      console.error("Error in submitPayment:", err.message);
     } finally {
       setIsSubmittingPayment(false);
     }
   };
-
 
   delete L.Icon.Default.prototype._getIconUrl;
   L.Icon.Default.mergeOptions({
@@ -229,6 +301,20 @@ const MakePayments = () => {
       {!controlNumberGenerated ? (
         <>
           <div className="mb-4">
+            <label className="block font-semibold mb-1">Phone Number</label>
+            <input
+              type="text"
+              maxLength={9}
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              className="w-full border rounded p-2"
+              placeholder="Enter phone number (9 digits)"
+              inputMode="numeric"
+              pattern="\d*"
+            />
+          </div>
+
+          <div className="mb-4">
             <label className="block font-semibold mb-1">Payment Method</label>
             <select
               value={selectedPaymentMethod}
@@ -242,18 +328,6 @@ const MakePayments = () => {
                 </option>
               ))}
             </select>
-          </div>
-
-          <div className="mb-4">
-            <label className="block font-semibold mb-1">Phone Number</label>
-            <input
-              type="text"
-              maxLength={9}
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              className="w-full border rounded p-2"
-              placeholder="Enter phone number (9 digits)"
-            />
           </div>
 
           {errorMessage && <p className="text-red-600 mb-4">{errorMessage}</p>}
@@ -284,6 +358,7 @@ const MakePayments = () => {
               value={controlNumberInput}
               onChange={(e) => setControlNumberInput(e.target.value)}
               className="w-full border rounded p-2"
+              placeholder="Enter the control number you received"
             />
           </div>
 
@@ -294,6 +369,9 @@ const MakePayments = () => {
               value={amountInput}
               onChange={(e) => setAmountInput(e.target.value)}
               className="w-full border rounded p-2"
+              placeholder={`Enter amount (Tzs ${Number(propertyData.price).toLocaleString()})`}
+              min={propertyData.price}
+              max={propertyData.price}
             />
           </div>
 
@@ -317,6 +395,8 @@ const MakePayments = () => {
               onChange={(e) => setSenderPhone(e.target.value)}
               className="w-full border rounded p-2"
               placeholder="Phone number (9 digits)"
+              inputMode="numeric"
+              pattern="\d*"
             />
           </div>
 

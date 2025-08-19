@@ -6,17 +6,17 @@ import L from "leaflet";
 const MakePayments = () => {
   const { propertyId } = useParams();
 
-  // Print when component loads
-  console.log("MakePayments component loaded");
-
   const [propertyData, setPropertyData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
 
-  const [userId, setUserId] = useState(null);
-  const [paidToId, setPaidToId] = useState(null);
+  const [customerId, setCustomerId] = useState(null); // Customer id
+  const [paidToId, setPaidToId] = useState(null); // Owner id
 
-  const paymentMethods = ["Bank Transfer", "Credit Card"];
+  const paymentMethods = [
+    { key: "bank", label: "Bank Transfer" },
+    { key: "credit_card", label: "Credit Card" }
+  ];
 
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -34,8 +34,6 @@ const MakePayments = () => {
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
 
   useEffect(() => {
-    console.log("useEffect triggered with propertyId:", propertyId);
-
     if (!propertyId) {
       setErrorMessage("Property ID not found from URL");
       setIsLoading(false);
@@ -46,88 +44,60 @@ const MakePayments = () => {
       setIsLoading(true);
       setErrorMessage(null);
       try {
-        console.log(`Fetching property details for ID: ${propertyId}`);
-
-        const res = await fetch(`http://127.0.0.1:8000/api/properties/${propertyId}/`, {
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-        });
-
+        const res = await fetch(`http://127.0.0.1:8000/api/properties/${propertyId}/`);
         if (!res.ok) throw new Error("Failed to load property details");
         const data = await res.json();
-        console.log("Property data from API:", data);
         setPropertyData(data);
 
-        const ownerId =
-          data?.owner?.id || 
-          data?.ownerproperty?.id || 
-          data?.ownerproperty || 
-          data?.user?.id || 
-          null;
-
-        if (!ownerId) {
-          console.warn("⚠ Owner ID not found in property data:", data);
-        } else {
-          console.log("✅ Owner ID found:", ownerId);
-        }
-
-        setPaidToId(ownerId ? Number(ownerId) : null);
-
+        // Get owner id
+        const ownerId = data?.owner?.id || null;
+        setPaidToId(ownerId);
       } catch (err) {
-        console.error("Error fetching property details:", err.message);
         setErrorMessage(err.message);
       } finally {
         setIsLoading(false);
       }
     };
 
-    const loadUserId = () => {
-      const storedUserId = localStorage.getItem("userId");
+    const fetchCustomerId = async () => {
+      const storedUserId = localStorage.getItem("userId"); // User.id
       if (!storedUserId) {
-        console.warn("User ID not found in localStorage. Please login first.");
-        setErrorMessage("User ID not found. Please login first.");
-        setUserId(null);
-      } else {
-        setUserId(Number(storedUserId));
-        console.log("userId from localStorage:", Number(storedUserId));
+        setErrorMessage("User not logged in");
+        return;
+      }
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/api/customers/?user=${storedUserId}`);
+        const data = await res.json();
+        if (data.length === 0) {
+          setErrorMessage("No Customer found for this user.");
+          return;
+        }
+        setCustomerId(data[0].id); // Customer.id
+      } catch (err) {
+        setErrorMessage("Failed to load customer info");
       }
     };
 
     fetchPropertyDetails();
-    loadUserId();
+    fetchCustomerId();
   }, [propertyId]);
 
   const generateControlNumber = async () => {
-    console.log("generateControlNumber called");
-    if (!phoneNumber.trim()) {
-      setErrorMessage("Please enter your phone number (used as CM Number, 9 digits)");
-      console.warn("Phone number not provided or empty");
-      return;
-    }
-    if (!/^\d{9}$/.test(phoneNumber)) {
+    if (!phoneNumber.trim() || !/^\d{9}$/.test(phoneNumber)) {
       setErrorMessage("Phone number must be exactly 9 digits");
-      console.warn("Phone number format invalid:", phoneNumber);
       return;
     }
-
     if (!selectedPaymentMethod) {
       setErrorMessage("Please select a payment method");
-      console.warn("Payment method not selected");
       return;
     }
-
     setErrorMessage(null);
     setIsGenerating(true);
 
     try {
-      console.log("Sending request to generate control number...");
       const res = await fetch("http://127.0.0.1:8000/api/generate-control-number/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cm_number: phoneNumber,
           amount: propertyData.price,
@@ -140,25 +110,20 @@ const MakePayments = () => {
 
       if (!res.ok) {
         const errData = await res.json();
-        console.error("Failed to generate control number:", errData.error || "Unknown error");
         throw new Error(errData.error || "Failed to generate control number");
       }
       const data = await res.json();
       setControlNumber(data.control_number);
       setPaymentInstructions(data.instructions);
       setControlNumberGenerated(true);
-      console.log("Control number generated:", data.control_number);
-      console.log("Payment instructions:", data.instructions);
     } catch (err) {
       setErrorMessage(err.message);
-      console.error("Error in generateControlNumber:", err.message);
     } finally {
       setIsGenerating(false);
     }
   };
 
   const submitPayment = async () => {
-    console.log("submitPayment called");
     if (
       !amountInput.trim() ||
       !senderName.trim() ||
@@ -166,34 +131,27 @@ const MakePayments = () => {
       !controlNumberInput.trim()
     ) {
       setErrorMessage("Please fill in all payment details");
-      console.warn("Missing payment details");
       return;
     }
 
     if (senderPhone.length !== 9 || !/^\d{9}$/.test(senderPhone)) {
       setErrorMessage("Payer phone number must be exactly 9 digits");
-      console.warn("Invalid payer phone number:", senderPhone);
       return;
     }
 
     const amount = parseFloat(amountInput);
     if (isNaN(amount)) {
       setErrorMessage("Invalid amount entered");
-      console.warn("Amount is not a number:", amountInput);
       return;
     }
 
     if (amount !== Number(propertyData.price)) {
-      setErrorMessage(
-        `Amount paid must be exactly Tzs ${Number(propertyData.price).toLocaleString()}`
-      );
-      console.warn(`Amount paid ${amount} does not match property price ${propertyData.price}`);
+      setErrorMessage(`Amount paid must be exactly Tzs ${Number(propertyData.price).toLocaleString()}`);
       return;
     }
 
-    if (!userId || !paidToId || !propertyId) {
+    if (!customerId || !paidToId || !propertyId) {
       setErrorMessage("Missing user, owner or property information.");
-      console.warn("Missing userId, paidToId or propertyId", { userId, paidToId, propertyId });
       return;
     }
 
@@ -201,33 +159,27 @@ const MakePayments = () => {
     setIsSubmittingPayment(true);
 
     try {
-      console.log("Submitting payment...");
       const res = await fetch("http://127.0.0.1:8000/api/payments/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           property: Number(propertyId),
-          paidFrom: Number(userId),
-          paidTo: Number(paidToId),
+          paidFrom: Number(customerId), // Customer.id
+          paidTo: Number(paidToId), // Owner.id
           amount: amount,
           status: "completed",
           control_number: controlNumberInput,
-           method: selectedPaymentMethod, 
-           sender_name: senderName 
+          method: selectedPaymentMethod, // 'bank' or 'credit_card'
+          sender_name: senderName,
         }),
       });
 
       if (!res.ok) {
         const errData = await res.json();
-        console.error("Full server response:", errData);
-        console.error("Failed to submit payment:", errData.error || "Unknown error");
         throw new Error(errData.error || "Failed to submit payment");
       }
 
       alert("Payment successful! Thank you for your payment.");
-      console.log("Payment submitted successfully");
 
       // Reset form
       setControlNumberGenerated(false);
@@ -242,12 +194,12 @@ const MakePayments = () => {
       setErrorMessage(null);
     } catch (err) {
       setErrorMessage(err.message);
-      console.error("Error in submitPayment:", err.message);
     } finally {
       setIsSubmittingPayment(false);
     }
   };
 
+  // Leaflet marker setup
   delete L.Icon.Default.prototype._getIconUrl;
   L.Icon.Default.mergeOptions({
     iconRetinaUrl:
@@ -263,18 +215,13 @@ const MakePayments = () => {
       <div className="p-6">
         <h2 className="text-xl font-bold mb-4">Buy Property</h2>
         <p>Loading...</p>
+        {errorMessage && <p className="text-red-600">{errorMessage}</p>}
       </div>
     );
   }
 
-  const latitude =
-    propertyData.coordinates?.latitude != null
-      ? parseFloat(propertyData.coordinates.latitude)
-      : -6.8;
-  const longitude =
-    propertyData.coordinates?.longitude != null
-      ? parseFloat(propertyData.coordinates.longitude)
-      : 39.2;
+  const latitude = propertyData.coordinates?.latitude || -6.8;
+  const longitude = propertyData.coordinates?.longitude || 39.2;
 
   return (
     <div className="max-w-3xl mx-auto p-6">
@@ -282,10 +229,7 @@ const MakePayments = () => {
 
       <div className="mb-6" style={{ height: "300px" }}>
         <MapContainer center={[latitude, longitude]} zoom={14} style={{ height: "100%" }}>
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            subdomains={["a", "b", "c"]}
-          />
+          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <Marker position={[latitude, longitude]} />
         </MapContainer>
       </div>
@@ -323,8 +267,8 @@ const MakePayments = () => {
             >
               <option value="">Select payment method</option>
               {paymentMethods.map((method) => (
-                <option key={method} value={method}>
-                  {method}
+                <option key={method.key} value={method.key}>
+                  {method.label}
                 </option>
               ))}
             </select>
